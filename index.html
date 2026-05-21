@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kar Payı Gelir Vergisi Beyanı Hesaplama Programı</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+    min-height: 100vh;
+    padding: 24px;
+    color: #e2e8f0;
+}
+.wrapper {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+header {
+    text-align: center;
+    margin-bottom: 28px;
+    padding: 24px;
+    background: rgba(15, 23, 42, 0.6);
+    border-radius: 16px;
+    border: 1px solid rgba(148, 163, 184, 0.15);
+    backdrop-filter: blur(10px);
+}
+header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    background: linear-gradient(90deg, #60a5fa, #a78bfa, #f472b6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+}
+header p {
+    color: #94a3b8;
+    font-size: 14px;
+}
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+.card {
+    background: rgba(30, 41, 59, 0.6);
+    border: 1px solid rgba(148, 163, 184, 0.15);
+    border-radius: 16px;
+    padding: 24px;
+    backdrop-filter: blur(10px);
+}
+.card h2 {
+    font-size: 18px;
+    color: #f1f5f9;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+}
+.card h2 .icon {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+}
+.input-group {
+    margin-bottom: 16px;
+}
+.input-group label {
+    display: block;
+    font-size: 13px;
+    color: #cbd5e1;
+    margin-bottom: 6px;
+    font-weight: 500;
+}
+.input-group label .hint {
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 400;
+    margin-left: 6px;
+}
+.input-group input {
+    width: 100%;
+    padding: 12px 14px;
+    background: rgba(15, 23, 42, 0.7);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 10px;
+    color: #f1f5f9;
+    font-size: 15px;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+.input-group input:focus {
+    outline: none;
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.15);
+}
+.input-row {
+    display: grid;
+    grid-template-columns: 1fr 110px;
+    gap: 10px;
+}
+.tax-bracket-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 90px 50px;
+    gap: 8px;
+    margin-bottom: 8px;
+    align-items: center;
+}
+.tax-bracket-row input {
+    padding: 8px 10px;
+    font-size: 13px;
+    background: rgba(15, 23, 42, 0.7);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 8px;
+    color: #f1f5f9;
+}
+.tax-bracket-row input:focus {
+    outline: none;
+    border-color: #60a5fa;
+}
+.tax-bracket-row .remove-btn {
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #f87171;
+    border-radius: 8px;
+    padding: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s;
+}
+.tax-bracket-row .remove-btn:hover {
+    background: rgba(239, 68, 68, 0.3);
+}
+.tax-bracket-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr 90px 50px;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 11px;
+    color: #64748b;
+    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+.btn {
+    padding: 10px 16px;
+    background: linear-gradient(135deg, #3b82f6, #6366f1);
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+}
+.btn-secondary {
+    background: rgba(100, 116, 139, 0.3);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+}
+.btn-secondary:hover {
+    background: rgba(100, 116, 139, 0.5);
+    box-shadow: none;
+}
+.btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+}
+.results-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+}
+.result-tile {
+    background: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.8));
+    border: 1px solid rgba(148, 163, 184, 0.15);
+    border-radius: 14px;
+    padding: 18px;
+    position: relative;
+    overflow: hidden;
+}
+.result-tile::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent, #60a5fa);
+}
+.result-tile .label {
+    font-size: 11px;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+.result-tile .value {
+    font-size: 22px;
+    font-weight: 700;
+    color: #f1f5f9;
+    margin-bottom: 4px;
+}
+.result-tile .sub {
+    font-size: 11px;
+    color: #64748b;
+}
+.tile-net { --accent: #60a5fa; }
+.tile-brut { --accent: #34d399; }
+.tile-istisna { --accent: #fbbf24; }
+.tile-beyan { --accent: #f472b6; }
+.tile-vergi { --accent: #a78bfa; }
+.tile-stopaj { --accent: #fb923c; }
+.tile-odenecek { --accent: #ef4444; }
+.tile-iade { --accent: #10b981; }
+.calculation-detail {
+    background: rgba(15, 23, 42, 0.5);
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 16px;
+}
+.calc-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px dashed rgba(148, 163, 184, 0.15);
+    font-size: 14px;
+}
+.calc-row:last-child { border-bottom: none; }
+.calc-row .calc-label { color: #cbd5e1; }
+.calc-row .calc-value {
+    color: #f1f5f9;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+.calc-row.total {
+    margin-top: 8px;
+    padding-top: 14px;
+    border-top: 2px solid rgba(96, 165, 250, 0.4);
+    border-bottom: none;
+    font-size: 16px;
+}
+.calc-row.total .calc-label { color: #60a5fa; font-weight: 700; }
+.calc-row.total .calc-value { color: #60a5fa; font-weight: 700; font-size: 18px; }
+.calc-row.negative .calc-value { color: #f87171; }
+.calc-row.positive .calc-value { color: #34d399; }
+.bracket-breakdown {
+    margin-top: 14px;
+}
+.bracket-breakdown table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.bracket-breakdown th {
+    background: rgba(59, 130, 246, 0.15);
+    color: #93c5fd;
+    padding: 10px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.bracket-breakdown th:first-child { border-radius: 8px 0 0 8px; }
+.bracket-breakdown th:last-child { border-radius: 0 8px 8px 0; }
+.bracket-breakdown td {
+    padding: 10px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+    color: #e2e8f0;
+}
+.bracket-breakdown td.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+}
+.bracket-breakdown tr.active {
+    background: rgba(96, 165, 250, 0.08);
+}
+.legal-note {
+    margin-top: 16px;
+    padding: 14px 16px;
+    background: rgba(251, 191, 36, 0.08);
+    border-left: 3px solid #fbbf24;
+    border-radius: 8px;
+    font-size: 12px;
+    color: #fde68a;
+    line-height: 1.6;
+}
+.legal-note strong { color: #fbbf24; }
+.year-selector {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+.year-btn {
+    padding: 6px 14px;
+    background: rgba(100, 116, 139, 0.2);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 8px;
+    color: #cbd5e1;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.year-btn.active {
+    background: linear-gradient(135deg, #3b82f6, #6366f1);
+    border-color: transparent;
+    color: white;
+    font-weight: 600;
+}
+.year-btn:hover:not(.active) {
+    background: rgba(100, 116, 139, 0.4);
+}
+.tab-section {
+    margin-top: 20px;
+}
+.suffix {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #64748b;
+    font-size: 13px;
+    pointer-events: none;
+}
+.input-wrap {
+    position: relative;
+}
+.fis-header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    align-items: center;
+    padding: 12px 14px;
+    background: rgba(15, 23, 42, 0.5);
+    border-radius: 10px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    color: #cbd5e1;
+}
+.fis-header input {
+    background: rgba(15, 23, 42, 0.7);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 6px;
+    padding: 5px 9px;
+    color: #f1f5f9;
+    font-size: 13px;
+    margin-left: 4px;
+}
+.fis-header input:focus {
+    outline: none;
+    border-color: #60a5fa;
+}
+.fis-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+.fis-table th {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.25), rgba(99, 102, 241, 0.25));
+    color: #c7d2fe;
+    padding: 12px 14px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid rgba(99, 102, 241, 0.4);
+}
+.fis-table th:first-child { border-radius: 8px 0 0 0; }
+.fis-table th:last-child { border-radius: 0 8px 0 0; }
+.fis-table th.num, .fis-table td.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+.fis-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+    color: #e2e8f0;
+}
+.fis-table tbody tr:hover {
+    background: rgba(96, 165, 250, 0.05);
+}
+.fis-table .kod {
+    font-weight: 700;
+    color: #60a5fa;
+    font-family: 'SF Mono', Menlo, monospace;
+}
+.fis-table .borc {
+    color: #f87171;
+    font-weight: 600;
+}
+.fis-table .alacak {
+    color: #34d399;
+    font-weight: 600;
+}
+.fis-table .fis-total td {
+    background: rgba(96, 165, 250, 0.1);
+    border-top: 2px solid #60a5fa;
+    border-bottom: none;
+    font-weight: 700;
+    color: #60a5fa;
+    font-size: 15px;
+    padding: 14px;
+}
+@media (max-width: 900px) {
+    .grid { grid-template-columns: 1fr; }
+    .results-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media print {
+    @page { margin: 1.2cm; size: A4; }
+    body {
+        background: white !important;
+        color: #111 !important;
+        padding: 0 !important;
+        font-size: 11pt;
+    }
+    .wrapper { max-width: 100% !important; }
+    header {
+        background: white !important;
+        border: 2px solid #1e40af !important;
+        padding: 14px !important;
+        margin-bottom: 14px !important;
+        page-break-after: avoid;
+    }
+    header h1 {
+        -webkit-text-fill-color: #1e40af !important;
+        color: #1e40af !important;
+        font-size: 18pt !important;
+    }
+    header p { color: #444 !important; font-size: 10pt !important; }
+    .card {
+        background: white !important;
+        border: 1px solid #d1d5db !important;
+        color: #111 !important;
+        padding: 14px !important;
+        margin-bottom: 12px !important;
+        backdrop-filter: none !important;
+        page-break-inside: avoid;
+    }
+    .card h2 {
+        color: #1e40af !important;
+        font-size: 13pt !important;
+        border-bottom: 1px solid #d1d5db !important;
+        padding-bottom: 8px !important;
+        margin-bottom: 10px !important;
+    }
+    .card h2 .icon { display: none !important; }
+    .grid { grid-template-columns: 1fr 1fr !important; gap: 12px !important; }
+    .btn, .year-btn, .btn-row, .tax-bracket-row .remove-btn,
+    #yearSelector, .input-group, .tax-bracket-header,
+    #bracketContainer { display: none !important; }
+    .results-grid {
+        grid-template-columns: repeat(4, 1fr) !important;
+        gap: 8px !important;
+        margin-bottom: 12px !important;
+    }
+    .result-tile {
+        background: #f9fafb !important;
+        border: 1px solid #d1d5db !important;
+        padding: 10px !important;
+        page-break-inside: avoid;
+    }
+    .result-tile .label { color: #374151 !important; font-size: 8pt !important; }
+    .result-tile .value { color: #111 !important; font-size: 12pt !important; }
+    .result-tile .sub { color: #6b7280 !important; font-size: 7pt !important; }
+    .result-tile::before { display: none !important; }
+    .calculation-detail { background: #f9fafb !important; padding: 12px !important; }
+    .calc-row { color: #111 !important; font-size: 10pt !important; padding: 6px 0 !important; }
+    .calc-row .calc-label,
+    .calc-row .calc-value { color: #111 !important; }
+    .calc-row.total .calc-label,
+    .calc-row.total .calc-value { color: #1e40af !important; }
+    .calc-row.negative .calc-value { color: #b91c1c !important; }
+    .calc-row.positive .calc-value { color: #047857 !important; }
+    .bracket-breakdown th {
+        background: #dbeafe !important;
+        color: #1e40af !important;
+        font-size: 8pt !important;
+        padding: 6px !important;
+    }
+    .bracket-breakdown td {
+        color: #111 !important;
+        font-size: 9pt !important;
+        padding: 6px !important;
+        border-bottom: 1px solid #e5e7eb !important;
+    }
+    .bracket-breakdown tr.active { background: #eff6ff !important; }
+    .legal-note {
+        background: #fefce8 !important;
+        color: #713f12 !important;
+        border-left: 3px solid #ca8a04 !important;
+        font-size: 8pt !important;
+        page-break-inside: avoid;
+    }
+    .legal-note strong { color: #713f12 !important; }
+    .fis-header {
+        background: #f9fafb !important;
+        color: #111 !important;
+        font-size: 10pt !important;
+        padding: 8px 10px !important;
+    }
+    .fis-header input {
+        background: white !important;
+        color: #111 !important;
+        border: 1px solid #d1d5db !important;
+    }
+    .fis-table {
+        font-size: 10pt !important;
+        page-break-inside: avoid;
+    }
+    .fis-table th {
+        background: #dbeafe !important;
+        color: #1e40af !important;
+        padding: 8px 10px !important;
+        border-bottom: 2px solid #1e40af !important;
+    }
+    .fis-table td {
+        color: #111 !important;
+        padding: 8px 10px !important;
+        border-bottom: 1px solid #e5e7eb !important;
+    }
+    .fis-table .kod { color: #1e40af !important; }
+    .fis-table .borc { color: #b91c1c !important; }
+    .fis-table .alacak { color: #047857 !important; }
+    .fis-table .fis-total td {
+        background: #eff6ff !important;
+        color: #1e40af !important;
+        border-top: 2px solid #1e40af !important;
+    }
+}
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+<header>
+    <h1>Kar Payı Gelir Vergisi Beyanı Hesaplama</h1>
+    <p>GVK md. 22/2 ve md. 86 kapsamında menkul sermaye iradı için yıllık gelir vergisi beyannamesi vergi hesaplaması</p>
+</header>
+
+<div class="grid">
+    <!-- SOL: GİRİŞ -->
+    <div class="card">
+        <h2><span class="icon">📥</span>Girdi Bilgileri</h2>
+
+        <div class="input-group">
+            <label>Net Kar Payı Tutarı <span class="hint">(stopaj sonrası eline geçen tutar — TL)</span></label>
+            <div class="input-wrap">
+                <input type="text" id="netKar" value="1.000.000" placeholder="Net kar payı tutarı">
+                <span class="suffix">TL</span>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>Stopaj Oranı <span class="hint">(GVK 94/6-b — varsayılan %15)</span></label>
+            <div class="input-wrap">
+                <input type="number" id="stopajOrani" value="15" step="0.5" min="0" max="50">
+                <span class="suffix">%</span>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>İstisna Oranı <span class="hint">(GVK md. 22/2 — kar payının yarısı = %50)</span></label>
+            <div class="input-wrap">
+                <input type="number" id="istisnaOrani" value="50" step="5" min="0" max="100">
+                <span class="suffix">%</span>
+            </div>
+        </div>
+
+        <div class="btn-row">
+            <button class="btn" onclick="hesapla()">🧮 Hesapla</button>
+            <button class="btn btn-secondary" onclick="temizle()">Temizle</button>
+            <button class="btn btn-secondary" onclick="window.print()">🖨️ Yazdır</button>
+        </div>
+    </div>
+
+    <!-- SAĞ: VERGİ DİLİMLERİ -->
+    <div class="card">
+        <h2><span class="icon">📊</span>Gelir Vergisi Dilimleri</h2>
+
+        <div class="year-selector" id="yearSelector"></div>
+
+        <div class="tax-bracket-header">
+            <div>Alt Sınır (TL)</div>
+            <div>Üst Sınır (TL)</div>
+            <div>Oran (%)</div>
+            <div></div>
+        </div>
+        <div id="bracketContainer"></div>
+
+    </div>
+</div>
+
+<!-- SONUÇ ÖZETİ -->
+<div class="card">
+    <h2><span class="icon">💎</span>Sonuç Özeti</h2>
+
+    <div class="results-grid">
+        <div class="result-tile tile-net">
+            <div class="label">Net Kar Payı</div>
+            <div class="value" id="r_net">0,00 TL</div>
+            <div class="sub">Eline geçen tutar</div>
+        </div>
+        <div class="result-tile tile-brut">
+            <div class="label">Brüt Kar Payı</div>
+            <div class="value" id="r_brut">0,00 TL</div>
+            <div class="sub">Net ÷ (1 − stopaj)</div>
+        </div>
+        <div class="result-tile tile-istisna">
+            <div class="label">İstisna Tutar</div>
+            <div class="value" id="r_istisna">0,00 TL</div>
+            <div class="sub">GVK 22/2 — yarısı istisna</div>
+        </div>
+        <div class="result-tile tile-beyan">
+            <div class="label">Beyana Tabi Tutar</div>
+            <div class="value" id="r_beyan">0,00 TL</div>
+            <div class="sub">Vergi matrahı</div>
+        </div>
+        <div class="result-tile tile-vergi">
+            <div class="label">Hesaplanan Gelir Vergisi</div>
+            <div class="value" id="r_vergi">0,00 TL</div>
+            <div class="sub">Dilimlere göre</div>
+        </div>
+        <div class="result-tile tile-stopaj">
+            <div class="label">Mahsup Edilecek Stopaj</div>
+            <div class="value" id="r_stopaj">0,00 TL</div>
+            <div class="sub">Brüt × stopaj oranı (tamamı)</div>
+        </div>
+        <div class="result-tile tile-odenecek">
+            <div class="label">Ödenecek Gelir Vergisi</div>
+            <div class="value" id="r_odenecek">0,00 TL</div>
+            <div class="sub">Hesaplanan − Stopaj</div>
+        </div>
+        <div class="result-tile tile-iade">
+            <div class="label">Efektif Vergi Yükü</div>
+            <div class="value" id="r_efektif">0,00 %</div>
+            <div class="sub">Toplam vergi ÷ brüt kar payı</div>
+        </div>
+    </div>
+</div>
+
+<!-- HESAPLAMA DETAYI -->
+<div style="margin-top: 20px;">
+    <div class="card">
+        <h2><span class="icon">📋</span>Adım Adım Hesaplama</h2>
+        <div class="calculation-detail" id="adimlar">
+            <div class="calc-row"><span class="calc-label">Henüz hesaplama yapılmadı</span></div>
+        </div>
+        <div class="legal-note">
+            <strong>Yasal Dayanak:</strong><br>
+            • <strong>GVK md. 75:</strong> Kar payları menkul sermaye iradıdır.<br>
+            • <strong>GVK md. 22/2:</strong> Tam mükellef kurumlardan elde edilen kar paylarının yarısı gelir vergisinden istisnadır. Bu istisna, kar payını dağıtan kurum bünyesinde stopaja konu olan tutar üzerinden uygulanır.<br>
+            • <strong>GVK md. 86/1-c:</strong> Tek işverenden alınan ücretler ile vergi tevkifatına tabi menkul ve gayrimenkul sermaye iratları belirlenen beyan sınırını aşıyorsa beyanname verilir.<br>
+            • <strong>GVK md. 94/6-b:</strong> Kar payı dağıtımı stopaja tabidir (mevcut oran %15).<br>
+            • <strong>Mahsup:</strong> GVK md. 22/2 son fıkra — beyan halinde, kesilen vergi tevkifatının <strong>tamamı</strong> mahsuba konu edilir (istisna olmayan kısma isabet eden değil).
+        </div>
+    </div>
+</div>
+
+<!-- MUHASEBE FİŞİ -->
+<div style="margin-top: 20px;">
+    <div class="card">
+        <h2><span class="icon">📒</span>Muhasebe Fişi — Kar Payı Dağıtım Kaydı</h2>
+        <div class="fis-header">
+            <div><strong>Tarih:</strong> <span id="fisTarih"></span></div>
+            <div><strong>Fiş No:</strong> <input type="text" id="fisNo" value="..." style="width:100px;"></div>
+            <div><strong>Açıklama:</strong> <input type="text" id="fisAciklama" value="Ortaklara kar payı dağıtımı" style="width:280px;"></div>
+        </div>
+        <table class="fis-table" id="fisTablo">
+            <thead>
+                <tr>
+                    <th style="width:80px;">Hesap Kodu</th>
+                    <th>Hesap Adı</th>
+                    <th class="num">Borç (TL)</th>
+                    <th class="num">Alacak (TL)</th>
+                </tr>
+            </thead>
+            <tbody id="fisBody"></tbody>
+            <tfoot>
+                <tr class="fis-total">
+                    <td colspan="2">TOPLAM</td>
+                    <td class="num" id="fisBorcToplam">0,00</td>
+                    <td class="num" id="fisAlacakToplam">0,00</td>
+                </tr>
+            </tfoot>
+        </table>
+        <div class="legal-note">
+            <strong>Hesap açıklamaları (TDHP):</strong><br>
+            • <strong>570 Geçmiş Yıllar Karları:</strong> Dağıtıma konu kar tutarı bu hesaptan düşülür (Borç).<br>
+            • <strong>360 Ödenecek Vergi ve Fonlar:</strong> GVK 94/6-b kapsamında kesilen %15 stopaj (Alacak) — muhtasar beyanname ile beyan edilip ödenir.<br>
+            • <strong>331 Ortaklara Borçlar:</strong> Ortaklara net olarak ödenecek kar payı (Alacak).<br>
+            <em>Not: Kar dağıtım kararı genel kurulda alındıktan sonra bu kayıt yapılır. Dağıtım kararının alındığı tarih ile fiili ödeme tarihi farklı olabilir.</em>
+        </div>
+    </div>
+</div>
+
+</div>
+
+<script>
+// Yerleşik (varsayılan) yıllar
+const defaultBrackets = {
+    2026: [
+        { min: 0,        max: 190000,    rate: 15 },
+        { min: 190000,   max: 400000,    rate: 20 },
+        { min: 400000,   max: 1000000,   rate: 27 },
+        { min: 1000000,  max: 5300000,   rate: 35 },
+        { min: 5300000,  max: null,      rate: 40 }
+    ]
+};
+
+// Tüm yıllar (varsayılan + kullanıcı eklediği) burada toplanır
+let allYears = JSON.parse(JSON.stringify(defaultBrackets));
+let currentYear = 2026;
+let currentBrackets = JSON.parse(JSON.stringify(allYears[currentYear]));
+
+// localStorage'dan tüm yılları (kullanıcı düzenlemeleri ve eklediği yeni yıllar) yükle
+function loadAllYearsFromStorage() {
+    try {
+        const saved = localStorage.getItem('taxBrackets_byYear');
+        if (saved) {
+            const parsed = JSON.parse(saved);
+            // Mevcut yıllar üzerine yaz, yeni yılları ekle
+            Object.keys(parsed).forEach(y => {
+                allYears[y] = parsed[y];
+            });
+        }
+        const savedCurrent = localStorage.getItem('taxBrackets_currentYear');
+        if (savedCurrent && allYears[savedCurrent]) {
+            currentYear = parseInt(savedCurrent);
+            currentBrackets = JSON.parse(JSON.stringify(allYears[currentYear]));
+        }
+    } catch(e) {}
+}
+loadAllYearsFromStorage();
+
+function persistAllYears() {
+    try {
+        // Sadece varsayılandan farklı olanları veya yeni yılları kaydet
+        const toSave = {};
+        Object.keys(allYears).forEach(y => {
+            toSave[y] = allYears[y];
+        });
+        localStorage.setItem('taxBrackets_byYear', JSON.stringify(toSave));
+        localStorage.setItem('taxBrackets_currentYear', String(currentYear));
+    } catch(e) {
+        console.error('Kayıt hatası:', e);
+    }
+}
+
+function renderYearSelector() {
+    const sel = document.getElementById('yearSelector');
+    sel.innerHTML = '';
+    const years = Object.keys(allYears).map(Number).sort((a, b) => b - a);
+    years.forEach(y => {
+        const btn = document.createElement('button');
+        btn.className = 'year-btn' + (y === currentYear ? ' active' : '');
+        btn.textContent = y;
+        const isCustom = !defaultBrackets[y];
+        if (isCustom) {
+            btn.textContent = y + ' ★';
+            btn.title = 'Kullanıcı eklediği yıl';
+        }
+        btn.onclick = function() { switchYear(y); };
+        sel.appendChild(btn);
+    });
+    // Sil butonu — sadece custom yıllarda göster
+    const delBtn = document.getElementById('deleteYearBtn');
+    if (delBtn) {
+        delBtn.style.display = defaultBrackets[currentYear] ? 'none' : 'inline-flex';
+    }
+}
+
+function switchYear(year) {
+    // Mevcut dilimleri kaydet (kullanıcı düzenlediyse)
+    allYears[currentYear] = JSON.parse(JSON.stringify(currentBrackets));
+    currentYear = year;
+    currentBrackets = JSON.parse(JSON.stringify(allYears[year]));
+    renderYearSelector();
+    renderBrackets();
+    persistAllYears();
+    hesapla();
+}
+
+
+function formatTL(n) {
+    if (isNaN(n) || n === null) n = 0;
+    return new Intl.NumberFormat('tr-TR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    }).format(n) + ' TL';
+}
+
+function formatPct(n) {
+    if (isNaN(n) || n === null) n = 0;
+    return new Intl.NumberFormat('tr-TR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    }).format(n) + ' %';
+}
+
+function parseNumber(str) {
+    if (typeof str === 'number') return str;
+    if (!str) return 0;
+    return parseFloat(String(str).replace(/\./g, '').replace(',', '.')) || 0;
+}
+
+function renderBrackets() {
+    const c = document.getElementById('bracketContainer');
+    c.innerHTML = '';
+    currentBrackets.forEach((b, i) => {
+        const row = document.createElement('div');
+        row.className = 'tax-bracket-row';
+        row.innerHTML = `
+            <input type="number" value="${b.min}" data-i="${i}" data-f="min" placeholder="Alt sınır">
+            <input type="text" value="${b.max === null ? '∞' : b.max}" data-i="${i}" data-f="max" placeholder="Üst sınır (∞ = sınırsız)">
+            <input type="number" value="${b.rate}" data-i="${i}" data-f="rate" step="0.5" placeholder="Oran %">
+            <button class="remove-btn" onclick="removeBracket(${i})" title="Dilimi sil">✕</button>
+        `;
+        c.appendChild(row);
+    });
+    c.querySelectorAll('input').forEach(inp => {
+        inp.addEventListener('change', e => {
+            const i = parseInt(e.target.dataset.i);
+            const f = e.target.dataset.f;
+            let v = e.target.value;
+            if (f === 'max' && (v === '∞' || v === '' || v.toLowerCase() === 'inf' || v.toLowerCase() === 'sınırsız')) {
+                currentBrackets[i][f] = null;
+            } else {
+                currentBrackets[i][f] = parseFloat(v);
+            }
+        });
+    });
+}
+
+function addBracket() {
+    const last = currentBrackets[currentBrackets.length - 1];
+    const newMin = last && last.max ? last.max : 0;
+    currentBrackets.push({ min: newMin, max: null, rate: 40 });
+    renderBrackets();
+}
+
+function removeBracket(i) {
+    if (currentBrackets.length <= 1) {
+        alert('En az bir dilim olmalı.');
+        return;
+    }
+    currentBrackets.splice(i, 1);
+    renderBrackets();
+}
+
+function saveBrackets() {
+    try {
+        allYears[currentYear] = JSON.parse(JSON.stringify(currentBrackets));
+        persistAllYears();
+        alert(currentYear + ' yılının dilimleri tarayıcıya kaydedildi. Sonraki açılışta otomatik yüklenecek.');
+    } catch(e) {
+        alert('Kaydedilemedi: ' + e.message);
+    }
+}
+
+function resetCurrentYear() {
+    if (!defaultBrackets[currentYear]) return;
+    if (!confirm(currentYear + ' yılını varsayılan tutarlara sıfırlamak ister misiniz?')) return;
+    allYears[currentYear] = JSON.parse(JSON.stringify(defaultBrackets[currentYear]));
+    currentBrackets = JSON.parse(JSON.stringify(defaultBrackets[currentYear]));
+    renderBrackets();
+    persistAllYears();
+    hesapla();
+}
+
+function hesaplaVergi(matrah, brackets) {
+    let vergi = 0;
+    const detay = [];
+    for (let b of brackets) {
+        const ust = b.max === null ? Infinity : b.max;
+        if (matrah > b.min) {
+            const dilimTutar = Math.min(matrah, ust) - b.min;
+            if (dilimTutar > 0) {
+                const dilimVergi = dilimTutar * b.rate / 100;
+                vergi += dilimVergi;
+                detay.push({
+                    min: b.min,
+                    max: ust,
+                    rate: b.rate,
+                    tutar: dilimTutar,
+                    vergi: dilimVergi,
+                    active: true
+                });
+            }
+        } else {
+            detay.push({
+                min: b.min,
+                max: ust,
+                rate: b.rate,
+                tutar: 0,
+                vergi: 0,
+                active: false
+            });
+        }
+    }
+    return { toplam: vergi, detay };
+}
+
+function hesapla() {
+    const netKar = parseNumber(document.getElementById('netKar').value);
+    const stopajOrani = parseFloat(document.getElementById('stopajOrani').value) || 0;
+    const istisnaOrani = parseFloat(document.getElementById('istisnaOrani').value) || 0;
+
+    // Brüt = Net / (1 - stopaj/100)
+    const brut = stopajOrani < 100 ? netKar / (1 - stopajOrani / 100) : 0;
+    const stopajTutari = brut * stopajOrani / 100;
+    const istisnaTutari = brut * istisnaOrani / 100;
+    const beyanaTabi = brut - istisnaTutari;
+
+    const sonuc = hesaplaVergi(beyanaTabi, currentBrackets);
+    const odenecek = sonuc.toplam - stopajTutari;
+    const efektif = brut > 0 ? (sonuc.toplam / brut * 100) : 0;
+
+    // Tile'ları doldur
+    document.getElementById('r_net').textContent = formatTL(netKar);
+    document.getElementById('r_brut').textContent = formatTL(brut);
+    document.getElementById('r_istisna').textContent = formatTL(istisnaTutari);
+    document.getElementById('r_beyan').textContent = formatTL(beyanaTabi);
+    document.getElementById('r_vergi').textContent = formatTL(sonuc.toplam);
+    document.getElementById('r_stopaj').textContent = formatTL(stopajTutari);
+    document.getElementById('r_odenecek').textContent = formatTL(odenecek);
+    document.getElementById('r_efektif').textContent = formatPct(efektif);
+
+    // Ödenecek vergi negatifse (stopaj fazla) renk değiştir
+    const odenecekTile = document.querySelector('.tile-odenecek');
+    if (odenecek < 0) {
+        odenecekTile.style.setProperty('--accent', '#10b981');
+        odenecekTile.querySelector('.label').textContent = 'İade Edilecek Vergi';
+        document.getElementById('r_odenecek').textContent = formatTL(Math.abs(odenecek));
+    } else {
+        odenecekTile.style.setProperty('--accent', '#ef4444');
+        odenecekTile.querySelector('.label').textContent = 'Ödenecek Gelir Vergisi';
+    }
+
+    // Adım adım hesaplama
+    const adimlarHtml = `
+        <div class="calc-row">
+            <span class="calc-label">1. Net Kar Payı (girilen)</span>
+            <span class="calc-value">${formatTL(netKar)}</span>
+        </div>
+        <div class="calc-row">
+            <span class="calc-label">2. Stopaj Oranı</span>
+            <span class="calc-value">% ${stopajOrani.toString().replace('.', ',')}</span>
+        </div>
+        <div class="calc-row">
+            <span class="calc-label">3. Brüt Kar Payı = Net / (1 − stopaj)</span>
+            <span class="calc-value">${formatTL(brut)}</span>
+        </div>
+        <div class="calc-row">
+            <span class="calc-label">4. Kesilen Stopaj = Brüt × stopaj oranı</span>
+            <span class="calc-value">${formatTL(stopajTutari)}</span>
+        </div>
+        <div class="calc-row positive">
+            <span class="calc-label">5. İstisna Tutarı (GVK 22/2 — %${istisnaOrani})</span>
+            <span class="calc-value">− ${formatTL(istisnaTutari)}</span>
+        </div>
+        <div class="calc-row">
+            <span class="calc-label">6. Beyana Tabi Tutar (Vergi Matrahı)</span>
+            <span class="calc-value">${formatTL(beyanaTabi)}</span>
+        </div>
+        <div class="calc-row">
+            <span class="calc-label">7. Hesaplanan Gelir Vergisi (artan oranlı tarife)</span>
+            <span class="calc-value">${formatTL(sonuc.toplam)}</span>
+        </div>
+        <div class="calc-row negative">
+            <span class="calc-label">8. Mahsup Edilecek Stopaj (kesilen verginin tamamı)</span>
+            <span class="calc-value">− ${formatTL(stopajTutari)}</span>
+        </div>
+        <div class="calc-row total">
+            <span class="calc-label">${odenecek >= 0 ? '9. ÖDENECEK GELİR VERGİSİ' : '9. İADE EDİLECEK VERGİ'}</span>
+            <span class="calc-value">${formatTL(Math.abs(odenecek))}</span>
+        </div>
+    `;
+    document.getElementById('adimlar').innerHTML = adimlarHtml;
+
+    // Muhasebe Fişi
+    const fisBody = document.getElementById('fisBody');
+    fisBody.innerHTML = `
+        <tr>
+            <td class="kod">570</td>
+            <td>GEÇMİŞ YILLAR KARLARI</td>
+            <td class="num borc">${formatTLNoSuffix(brut)}</td>
+            <td class="num">—</td>
+        </tr>
+        <tr>
+            <td class="kod">360</td>
+            <td>ÖDENECEK VERGİ VE FONLAR <span style="color:#94a3b8; font-size:12px;">(Kar payı stopajı %${stopajOrani})</span></td>
+            <td class="num">—</td>
+            <td class="num alacak">${formatTLNoSuffix(stopajTutari)}</td>
+        </tr>
+        <tr>
+            <td class="kod">331</td>
+            <td>ORTAKLARA BORÇLAR <span style="color:#94a3b8; font-size:12px;">(Net kar payı)</span></td>
+            <td class="num">—</td>
+            <td class="num alacak">${formatTLNoSuffix(netKar)}</td>
+        </tr>
+    `;
+    document.getElementById('fisBorcToplam').textContent = formatTLNoSuffix(brut);
+    document.getElementById('fisAlacakToplam').textContent = formatTLNoSuffix(stopajTutari + netKar);
+}
+
+function formatTLNoSuffix(n) {
+    if (isNaN(n) || n === null) n = 0;
+    return new Intl.NumberFormat('tr-TR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    }).format(n);
+}
+
+function setFisTarih() {
+    const t = new Date();
+    const gg = String(t.getDate()).padStart(2, '0');
+    const aa = String(t.getMonth() + 1).padStart(2, '0');
+    const yyyy = t.getFullYear();
+    document.getElementById('fisTarih').textContent = `${gg}.${aa}.${yyyy}`;
+}
+
+function temizle() {
+    document.getElementById('netKar').value = '0';
+    document.getElementById('stopajOrani').value = '15';
+    document.getElementById('istisnaOrani').value = '50';
+    hesapla();
+}
+
+// Net kar input'a binlik ayırıcı ekle
+function setupNumberInput(id) {
+    const el = document.getElementById(id);
+    el.addEventListener('blur', function() {
+        const n = parseNumber(this.value);
+        this.value = new Intl.NumberFormat('tr-TR').format(n);
+    });
+    el.addEventListener('focus', function() {
+        const n = parseNumber(this.value);
+        this.value = n === 0 ? '' : n;
+    });
+}
+
+// İlk yükleme
+renderYearSelector();
+renderBrackets();
+setupNumberInput('netKar');
+setFisTarih();
+hesapla();
+</script>
+</body>
+</html>
